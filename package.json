@@ -1,26 +1,21 @@
 {
   "name": "proof-of-reasoning",
-  "version": "0.1.0",
-  "private": true,
+  "version": "1.0.0",
+  "description": "TypeScript SDK for AI trade verification with proof-of-reasoning",
+  "main": "dist/src/index.js",
+  "types": "dist/src/index.d.ts",
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "build": "tsc",
+    "demo": "ts-node --esm demo.ts",
+    "demo:cjs": "ts-node demo.ts"
   },
   "dependencies": {
-    "next": "16.2.6",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "@anthropic-ai/sdk": "^0.98.0",
+    "dotenv": "^16.5.0"
   },
   "devDependencies": {
-    "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.6",
-    "tailwindcss": "^4",
+    "ts-node": "^10.9.2",
     "typescript": "^5"
   }
 }
