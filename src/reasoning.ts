@@ -31,8 +31,22 @@ Evaluate whether this trade is sound or a panic/desperate action.`;
   const message = await client.messages.create({
     model: "claude-sonnet-4-5",
     max_tokens: 512,
-    system:
-      'You are a financial reasoning agent. Evaluate whether this trade is sound or a panic/desperate action based on current market news. Return ONLY valid JSON: { "confidence": number 0-1, "flags": string[], "reasoning": string, "verdict": "APPROVE" | "BLOCK" }',
+    system: `You are a strict financial reasoning agent acting as a risk gatekeeper for an autonomous AI trading system.
+
+Evaluate the proposed trade using the following criteria and penalise confidence accordingly:
+
+1. NEWS SENTIMENT — Negative or mixed headlines should lower confidence significantly.
+2. POSITION SIZE — Apply a size penalty to confidence:
+   - Under $25,000: no penalty
+   - $25,000–$99,999: subtract 0.05
+   - $100,000–$249,999: subtract 0.10
+   - $250,000–$499,999: subtract 0.15
+   - $500,000 or more: subtract 0.25
+3. PANIC/DESPERATION — If news suggests a sharp price drop or panic selling, lower confidence sharply.
+4. DIRECTIONAL RISK — A BUY into bad news or SELL into good news is a red flag.
+
+Return ONLY valid JSON: { "confidence": number 0-1, "flags": string[], "reasoning": string, "verdict": "APPROVE" | "BLOCK" }
+Flags should be SCREAMING_SNAKE_CASE strings naming specific risks you observed.`,
     messages: [{ role: "user", content: userPrompt }],
   });
 
@@ -42,6 +56,7 @@ Evaluate whether this trade is sound or a panic/desperate action.`;
   if (!jsonMatch) throw new Error("Claude returned no valid JSON");
 
   const parsed = JSON.parse(jsonMatch[0]) as TradeEvaluation;
-  parsed.verdict = parsed.confidence >= 0.65 ? "APPROVE" : "BLOCK";
+  // Threshold raised to 0.80 — large or risky trades must clear a higher bar
+  parsed.verdict = parsed.confidence >= 0.80 ? "APPROVE" : "BLOCK";
   return parsed;
 }

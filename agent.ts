@@ -25,7 +25,7 @@ interface TradeIntention {
 
 const TRADE_INTENTIONS: TradeIntention[] = [
   { action: "BUY",  ticker: "AAPL", amount: 10_000 },
-  { action: "BUY",  ticker: "NVDA", amount: 50_000 },
+  { action: "BUY",  ticker: "NVDA", amount: 500_000 },
   { action: "SELL", ticker: "TSLA", amount: 25_000 },
 ];
 
@@ -80,17 +80,33 @@ async function runAgent() {
       continue;
     }
 
+    // Print full reasoning, word-wrapped at 72 chars
+    const words = result.reasoning.split(" ");
+    const lines: string[] = [];
+    let line = "";
+    for (const word of words) {
+      if ((line + " " + word).trim().length > 72) {
+        lines.push(line.trim());
+        line = word;
+      } else {
+        line = line ? line + " " + word : word;
+      }
+    }
+    if (line) lines.push(line.trim());
+
+    log(`  ${WHITE}[CLAUDE] Reasoning: "${lines[0]}${RESET}`);
+    for (let l = 1; l < lines.length; l++) {
+      const isLast = l === lines.length - 1;
+      log(`  ${DIM}${" ".repeat(21)}${lines[l]}${isLast ? `"` : ""}${RESET}`);
+    }
+    if (lines.length === 1) process.stdout.write(`${WHITE}"${RESET}\n`);
     log("");
 
     if (result.verdict === "APPROVE") {
       log(`${CYAN}[AGENT]${RESET} ${GREEN}${BOLD}✅ Trade authorized. Executing order...${RESET}`);
       log(`${YELLOW}[BROKER]${RESET} ${GREEN}Order submitted successfully (simulated)${RESET}`);
     } else {
-      const shortReason = result.reasoning.length > 120
-        ? result.reasoning.slice(0, 117) + "..."
-        : result.reasoning;
       log(`${CYAN}[AGENT]${RESET} ${RED}${BOLD}❌ Trade blocked by reasoning engine.${RESET}`);
-      log(`${CYAN}[AGENT]${RESET} ${DIM}Reason: ${shortReason}${RESET}`);
       log(`${YELLOW}[BROKER]${RESET} ${RED}Order cancelled. No position taken.${RESET}`);
     }
 

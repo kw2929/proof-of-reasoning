@@ -1,20 +1,39 @@
 {
   "name": "proof-of-reasoning",
   "version": "1.0.0",
-  "description": "TypeScript SDK for AI trade verification with proof-of-reasoning",
-  "main": "dist/src/index.js",
-  "types": "dist/src/index.d.ts",
+  "description": "TypeScript SDK for AI trade verification — Scalekit auth, Apify news scraping, and Claude reasoning evaluation in one call",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist/",
+    "README.md"
+  ],
   "scripts": {
-    "build": "tsc",
-    "demo": "ts-node --esm demo.ts",
-    "demo:cjs": "ts-node demo.ts"
+    "build": "tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build",
+    "demo": "ts-node demo.ts",
+    "agent": "ts-node agent.ts"
   },
+  "keywords": [
+    "ai",
+    "trading",
+    "agent",
+    "reasoning",
+    "claude",
+    "anthropic",
+    "scalekit",
+    "apify",
+    "verification",
+    "sdk"
+  ],
+  "author": "kw2929",
+  "license": "MIT",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.98.0",
-    "dotenv": "^16.5.0"
+    "@anthropic-ai/sdk": "^0.98.0"
   },
   "devDependencies": {
     "@types/node": "^20",
+    "dotenv": "^16.5.0",
     "ts-node": "^10.9.2",
     "typescript": "^5"
   }
